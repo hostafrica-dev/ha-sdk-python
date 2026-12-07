@@ -27,7 +27,7 @@ class AddDomainRedirectRequestContent(BaseModel):
     AddDomainRedirectRequestContent
     """ # noqa: E501
     domain_id: StrictStr = Field(description="Domain service id - must be sent as a string")
-    url: StrictStr = Field(description="Redirect target URL (absolute http(s) URL)")
+    url: StrictStr = Field(description="Redirect target URL (absolute http(s) URL). Special same-site forms: https://www.<domain>/ (bare→www) and https://<domain>/ (www→bare).")
     type: StrictStr = Field(description="Redirect type: 301, 302, permanent, or temporary")
     address: Optional[StrictStr] = Field(default=None, description="Optional redirector address override (passed through when present)")
     override: Optional[StrictBool] = Field(default=None, description="When true, force-replace conflicting @/www A records that do not point at the redirector")

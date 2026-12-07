@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from ha_sdk_python.models.domain_redirect_dns_status import DomainRedirectDnsStatus
 from typing import Optional, Set
@@ -30,11 +30,14 @@ class GetDomainRedirectDetailsData(BaseModel):
     message: StrictStr
     domain_id: Optional[StrictStr] = Field(default=None, description="Domain service id")
     domain: Optional[StrictStr] = Field(default=None, description="Domain name")
+    configured: Optional[StrictBool] = Field(default=None, description="True when a redirect is configured for this domain")
     url: Optional[StrictStr] = Field(default=None, description="Redirect target URL when configured")
     type: Optional[StrictStr] = Field(default=None, description="Redirect type when configured")
     address: Optional[StrictStr] = Field(default=None, description="Optional redirector address override")
+    mode: Optional[StrictStr] = Field(default=None, description="Redirect mode from upstream: fixed or apex_to_www")
+    preserve_path: Optional[StrictBool] = Field(default=None, description="When true, the redirector preserves the request path when forwarding")
     dns: Optional[DomainRedirectDnsStatus] = None
-    __properties: ClassVar[List[str]] = ["message", "domain_id", "domain", "url", "type", "address", "dns"]
+    __properties: ClassVar[List[str]] = ["message", "domain_id", "domain", "configured", "url", "type", "address", "mode", "preserve_path", "dns"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -93,9 +96,12 @@ class GetDomainRedirectDetailsData(BaseModel):
             "message": obj.get("message"),
             "domain_id": obj.get("domain_id"),
             "domain": obj.get("domain"),
+            "configured": obj.get("configured"),
             "url": obj.get("url"),
             "type": obj.get("type"),
             "address": obj.get("address"),
+            "mode": obj.get("mode"),
+            "preserve_path": obj.get("preserve_path"),
             "dns": DomainRedirectDnsStatus.from_dict(obj["dns"]) if obj.get("dns") is not None else None
         })
         return _obj

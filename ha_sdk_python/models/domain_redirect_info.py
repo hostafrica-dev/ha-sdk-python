@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -31,7 +31,9 @@ class DomainRedirectInfo(BaseModel):
     url: Optional[StrictStr] = Field(default=None, description="Redirect target URL")
     type: Optional[StrictStr] = Field(default=None, description="Redirect type (e.g. 301, 302, permanent, temporary)")
     address: Optional[StrictStr] = Field(default=None, description="Optional redirector address override")
-    __properties: ClassVar[List[str]] = ["domain_id", "domain", "url", "type", "address"]
+    mode: Optional[StrictStr] = Field(default=None, description="Redirect mode from upstream: fixed or apex_to_www. Derived from the target URL on create/update.")
+    preserve_path: Optional[StrictBool] = Field(default=None, description="When true, the redirector preserves the request path when forwarding")
+    __properties: ClassVar[List[str]] = ["domain_id", "domain", "url", "type", "address", "mode", "preserve_path"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -88,7 +90,9 @@ class DomainRedirectInfo(BaseModel):
             "domain": obj.get("domain"),
             "url": obj.get("url"),
             "type": obj.get("type"),
-            "address": obj.get("address")
+            "address": obj.get("address"),
+            "mode": obj.get("mode"),
+            "preserve_path": obj.get("preserve_path")
         })
         return _obj
 

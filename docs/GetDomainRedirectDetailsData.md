@@ -8,9 +8,12 @@ Name | Type | Description | Notes
 **message** | **str** |  | 
 **domain_id** | **str** | Domain service id | [optional] 
 **domain** | **str** | Domain name | [optional] 
+**configured** | **bool** | True when a redirect is configured for this domain | [optional] 
 **url** | **str** | Redirect target URL when configured | [optional] 
 **type** | **str** | Redirect type when configured | [optional] 
 **address** | **str** | Optional redirector address override | [optional] 
+**mode** | **str** | Redirect mode from upstream: fixed or apex_to_www | [optional] 
+**preserve_path** | **bool** | When true, the redirector preserves the request path when forwarding | [optional] 
 **dns** | [**DomainRedirectDnsStatus**](DomainRedirectDnsStatus.md) |  | [optional] 
 
 ## Example

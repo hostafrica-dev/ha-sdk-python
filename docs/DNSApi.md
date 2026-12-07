@@ -357,7 +357,7 @@ Name | Type | Description  | Notes
 # **delete_dns_zone**
 > DeleteDnsZoneResponseContent delete_dns_zone(delete_dns_zone_request_content)
 
-Deletes a live DNS Manager zone (all records). zone_id from list-dns-zones is required. Optional domain_id/service_id are forwarded when present. DirectAdmin rows with null zone_id are not supported by upstream deletezone.
+Deletes a live DNS Manager zone (all records). zone_id from list-dns-zones is required. Optional domain_id/service_id are forwarded when present.
 
 ### Example
 

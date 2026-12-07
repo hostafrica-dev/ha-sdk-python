@@ -17,7 +17,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from ha_sdk_python.models.domain_redirect_conflicting_record import DomainRedirectConflictingRecord
 from typing import Optional, Set
@@ -28,10 +28,15 @@ class DomainRedirectDnsStatus(BaseModel):
     DNS readiness flags for domain redirect setup
     """ # noqa: E501
     zone_missing: Optional[StrictBool] = Field(default=None, description="True when the domain has no DNS zone yet")
-    has_a_record: Optional[StrictBool] = Field(default=None, description="True when @ and www A records point at the redirector")
+    zone_exists: Optional[StrictBool] = Field(default=None, description="Passed through when upstream sends it. On get-redirect-details it is the complement of zone_missing. Omitted from add-redirect, which returns preflight fields only.")
+    has_a_record: Optional[StrictBool] = Field(default=None, description="True when the names this redirect serves already point at the redirector. A fixed URL checks @ and www. A bare-to-www redirect (apex_to_www) checks @ only. A www-to-bare redirect checks www only.")
     override_required: Optional[StrictBool] = Field(default=None, description="True when conflicting @/www A records require override=true on add-redirect")
-    conflicting_records: Optional[List[DomainRedirectConflictingRecord]] = Field(default=None, description="Conflicting A records that would be replaced when override=true")
-    __properties: ClassVar[List[str]] = ["zone_missing", "has_a_record", "override_required", "conflicting_records"]
+    uses_our_nameservers: Optional[StrictBool] = Field(default=None, description="Advisory: true when the domain is delegated to HostAfrica nameservers")
+    https_ready: Optional[StrictBool] = Field(default=None, description="True when authoritative DNS for the redirect names is ready for HTTPS. Omitted when no redirect is configured or upstream did not run preflight.")
+    preflight_code: Optional[StrictStr] = Field(default=None, description="Preflight failure code when https_ready is false (e.g. dns_ns_unreachable). Omitted when ready or not applicable.")
+    preflight_name: Optional[StrictStr] = Field(default=None, description="Hostname that failed preflight. Omitted when none failed.")
+    conflicting_records: Optional[List[DomainRedirectConflictingRecord]] = Field(default=None, description="Conflicting A records that would be replaced when override=true. Omitted when there are none.")
+    __properties: ClassVar[List[str]] = ["zone_missing", "zone_exists", "has_a_record", "override_required", "uses_our_nameservers", "https_ready", "preflight_code", "preflight_name", "conflicting_records"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -92,8 +97,13 @@ class DomainRedirectDnsStatus(BaseModel):
 
         _obj = cls.model_validate({
             "zone_missing": obj.get("zone_missing"),
+            "zone_exists": obj.get("zone_exists"),
             "has_a_record": obj.get("has_a_record"),
             "override_required": obj.get("override_required"),
+            "uses_our_nameservers": obj.get("uses_our_nameservers"),
+            "https_ready": obj.get("https_ready"),
+            "preflight_code": obj.get("preflight_code"),
+            "preflight_name": obj.get("preflight_name"),
             "conflicting_records": [DomainRedirectConflictingRecord.from_dict(_item) for _item in obj["conflicting_records"]] if obj.get("conflicting_records") is not None else None
         })
         return _obj

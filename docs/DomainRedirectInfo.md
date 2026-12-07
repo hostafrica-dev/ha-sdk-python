@@ -11,6 +11,8 @@ Name | Type | Description | Notes
 **url** | **str** | Redirect target URL | [optional] 
 **type** | **str** | Redirect type (e.g. 301, 302, permanent, temporary) | [optional] 
 **address** | **str** | Optional redirector address override | [optional] 
+**mode** | **str** | Redirect mode from upstream: fixed or apex_to_www. Derived from the target URL on create/update. | [optional] 
+**preserve_path** | **bool** | When true, the redirector preserves the request path when forwarding | [optional] 
 
 ## Example
 
